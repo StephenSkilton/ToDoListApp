@@ -1,12 +1,67 @@
-import { StyleSheet, Text, View,Button,textarea,TouchableOpacity } from "react-native";
+import { StyleSheet, Text, View,Button,textarea,TouchableOpacity, Alert } from "react-native";
 import { TextInput } from "react-native-gesture-handler";
+import { useState,useEffect } from "react";
+import { FlatList } from "react-native-gesture-handler";
 import Ionicons from "react-native-vector-icons/Ionicons";
+import { saveData,loadData } from "../Components/appData";
+
+
+
 
 
 
 export default function Add({navigation}) {
-  const navigateToHome = () =>{navigation.navigate("Home");};
+  const navigateToHome = () => {
+    navigation.navigate("Home");
+  };
+  var styles =require('../Components/Style')
+  const [text,setText]=useState('')
+  const [title,setTitle]=useState('')
+  const [tasks,setTasks]=useState([])
+
+  useEffect(()=>{
+      const firstLoad=async()=>{
+        const data=await loadData()
+        setTasks(data.tasks)
+      }
+      firstLoad();
+    },[])
+
+  useEffect(()=>{
+    if (tasks.length>0){
+      saveData({tasks})
+    }
     
+  },[tasks])
+
+  const addText=()=>{
+    if(text==='' || title ==='') return(
+      Alert.alert(
+        "Incomplete",
+        "Please ensure all fields have been completed",
+        [{
+          text:'Ok',
+          style:'cancel'
+        }]
+      )
+    )
+      const maxid=tasks.reduce((a,t)=>a<t.id?t.id:a,0)
+      console.log("maxid: ",maxid)
+      setTasks(tasks=>[...tasks,{id:maxid+1,title,text,completed:false}])
+      setTitle('')
+      setText('')
+      Alert.alert(
+        "Save Succesful",
+        "A new To-do has been successfuly added",
+        [{
+          text:'Ok',
+          style:'cancel'
+        }]
+      )
+      
+      console.log(tasks)
+      
+   }
     return (
       
       <View style = {styles.container}>
@@ -15,23 +70,26 @@ export default function Add({navigation}) {
         </View>
       <View style = {styles.TextContainer}>
         <Text style={styles.text1}>Title</Text> 
-        <TextInput style={styles.input}/>
- 
+        <TextInput style={styles.input} value={title} onChangeText={setTitle} />
+      
             <Text style={styles.text1}>Description</Text>
             <TextInput style={styles.textarea}  
-            multiline = {true}
-            numberOfLines={4}  ></TextInput>
-        
+            multiline = {true}  
+            value={text}
+            onChangeText={setText}
+            ></TextInput>
+            
+      
       </View>
       <View style={styles.container}>
       
      </View>
-     <View style={styles.fixToText}>
-         <TouchableOpacity style={styles.button} onPress={navigateToHome}>
+     <View style={styles.addFixToText}>
+         <TouchableOpacity style={styles.saveButton} onPress={navigateToHome}>
                 <Ionicons name="backspace-outline" size={15} color={"white"}></Ionicons>
-                <Text style={styles.buttonText}>Cancel</Text>
+                <Text style={styles.buttonText}>Back</Text>
                 </TouchableOpacity>
-           <TouchableOpacity style={styles.button}>
+           <TouchableOpacity style={styles.saveButton}  onPress={addText}>
                   <Ionicons name="save-outline" size={15} color={"white"}></Ionicons>
                   <Text style={styles.buttonText}>Save</Text>
                   </TouchableOpacity>
@@ -50,96 +108,3 @@ export default function Add({navigation}) {
 
 
 
-const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: "#fff",
-      alignItems: "left",
-      justifyContent: "top",
-      
-    },
-    title: {
-      backgroundColor: "#fff",
-      alignItems: "center",
-      justifyContent: "top",
-      
-    },
-    table: {
-      flex: 1,
-      backgroundColor: "#ccc",
-      justifyContent: "center",
-      alignItems: "center",
-      margin: 10,
-    },
-    
-    box: {
-      width: 400,
-      height: 30,
-      borderWidth: 2,
-      borderColor: "white",
-      backgroundColor: "#0693E3",
-      justifyContent: "left",
-      alignItems: "left",
-      borderRadius:10,
-
-    },
-    text: {
-      fontSize: 25,
-      fontWeight: "bold",
-      color: "black",
-      justifyContent: "center",
-      alignItems: "center",
-    },
-
-    TextContainer: {
-      flex: 1,
-      backgroundColor: "#fff",
-      alignItems: "left",
-      justifyContent: "top",
-      alignItems: "left",
-      padding:10,
-    },
-    input:{
-        width:"90%",
-        borderWidth:1,
-        justifyContent: "center",
-      },
-      textarea:{
-        width:"90%",
-        height:100,
-        borderWidth:1,
-        justifyContent: "top",
-        textAlignVertical: 'top',
-        alignItems: "center",
-      },
-
-      fixToText:{
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: "center",
-       
-        padding:30
-      },
-      button:{
-        width:"45%",
-      },
-      button: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#0693E3",
-        padding: 10,
-        borderRadius: 5,
-        marginVertical: 5,
-        },
-        buttonText: {
-        color: "#fff",
-        fontSize: 16,
-        marginLeft: 10,
-        },
-
-        text1:{
-          padding:5,
-          fontWeight: "bold",
-        },
-  });
